@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HARDWARE.EDU | Plataforma Integral con IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #060b13;
+            --bg-panel: #0d1a27;
+            --primary: #00e5ff; 
+            --accent: #008ba3;
+            --text-main: #cbd5e1;
+            --success: #10b981;
+            --border: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        /* LOGIN Y CARGA */
+        #system-login { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Roboto Mono', monospace; color: var(--success); }
+        .login-interface { width: 450px; padding: 40px; border: 2px solid var(--success); background: rgba(0, 10, 0, 0.9); text-align: center; box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+        .login-input { background: transparent; border: none; border-bottom: 2px solid var(--success); color: white; font-family: 'Roboto Mono', monospace; font-size: 1.2rem; width: 100%; margin: 25px 0; outline: none; text-align: center; }
+        .btn-login { width: 100%; padding: 15px; background: var(--success); color: black; font-weight: bold; border: none; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
+        .btn-login:hover { background: #059669; }
+
+        /* Estilos para la barra de bienvenida */
+        #loader-screen { display: none; text-align: center; width: 100%; }
+        .progress-container { width: 100%; height: 8px; background: #002200; margin-top: 20px; border-radius: 4px; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: var(--success); box-shadow: 0 0 15px var(--success); transition: width 0.1s linear; }
+        .status-msg { font-size: 0.7rem; margin-top: 10px; color: var(--success); height: 20px; opacity: 0.8; }
+
+        /* HEADER */
+        header { background: linear-gradient(to right, #0a192f, #0d1a27); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); position: sticky; top: 0; z-index: 100; }
+        .brand { font-size: 1.6rem; font-weight: 800; color: white; letter-spacing: 1px; }
+        .brand span { color: var(--primary); }
+        nav { display: flex; gap: 10px; }
+        .nav-btn { background: transparent; border: none; color: white; font-family: 'Roboto Mono', monospace; font-size: 0.7rem; font-weight: bold; cursor: pointer; text-transform: uppercase; padding: 10px; transition: 0.3s; position: relative; }
+        .nav-btn:hover, .nav-btn.active { color: var(--primary); }
+        .nav-btn.active::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 100%; height: 2px; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+
+        /* MARQUEE */
+        .marquee-bar { background: #001a2c; height: 35px; display: flex; align-items: center; overflow: hidden; border-bottom: 1px solid #1e293b; }
+        .marquee-text { white-space: nowrap; animation: scroll-text 35s linear infinite; color: var(--primary); font-family: 'Roboto Mono', monospace; font-size: 0.75rem; padding-left: 100%; }
+        @keyframes scroll-text { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        /* CONTENT AREA */
+        #main-platform { display: none; flex-direction: column; opacity: 0; transition: opacity 1s ease; }
+        .content-area { padding: 40px 8%; flex-grow: 1; }
+        .page-section { display: none; }
+        .page-section.active-page { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* CARDS E IMÁGENES */
+        .info-card { background: var(--bg-panel); border: 1px solid var(--border); padding: 30px; border-radius: 12px; margin-bottom: 25px; border-left: 5px solid var(--primary); position: relative; }
+        h2 { color: var(--primary); margin-bottom: 25px; text-transform: uppercase; letter-spacing: 3px; font-size: 1.8rem; }
+        h3 { color: white; margin: 15px 0; font-size: 1.3rem; }
+        p { line-height: 1.8; margin-bottom: 15px; text-align: justify; }
+
+        .section-image { width: 100%; height: 400px; background: #000; border-radius: 15px; margin-bottom: 30px; overflow: hidden; border: 1px solid var(--primary); box-shadow: 0 10px 30px rgba(0, 229, 255, 0.1); }
+        .section-image img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .section-image:hover img { transform: scale(1.05); }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin: 25px 0; }
+        .list-item { margin-left: 20px; color: #94a3b8; margin-bottom: 10px; }
+        .list-item strong { color: var(--primary); }
+
+        /* FOOTER */
+        footer { background: #0a192f; padding: 50px 8%; border-top: 2px solid var(--primary); display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; }
+        .footer-col h4 { color: var(--primary); margin-bottom: 20px; font-size: 1rem; text-transform: uppercase; }
+        .footer-col ul { list-style: none; font-size: 0.85rem; color: #94a3b8; }
+        .footer-col ul li { margin-bottom: 12px; cursor: pointer; transition: 0.3s; }
+        .footer-col ul li:hover { color: var(--primary); padding-left: 8px; }
+    </style>
+</head>
+<body>
+
+    <div id="system-login">
+        <div class="login-interface" id="login-form">
+            <p>> ACCEDIENDO A HARDWARE.EDU...</p>
+            <h2 style="margin: 15px 0;">SISTEMA EDUCATIVO</h2>
+            <input type="text" id="username" class="login-input" placeholder="INGRESE SU NOMBRE" autocomplete="off">
+            <button onclick="comenzarBienvenida()" class="btn-login">AUTENTICAR</button>
+        </div>
+
+        <div class="login-interface" id="loader-screen">
+            <h2 id="msg-bienvenida" style="color: white; margin-bottom: 10px;"></h2>
+            <p style="font-size: 0.8rem;">INICIALIZANDO SESIÓN EDUCATIVA</p>
+            <div class="status-msg" id="status-text">Cargando protocolos de hardware...</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="load-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-platform">
+        <header>
+            <div class="brand">HARDWARE<span>.EDU</span></div>
+            <nav>
+                <button onclick="nav('inicio')" class="nav-btn active" id="btn-inicio">Inicio</button>
+                <button onclick="nav('componentes')" class="nav-btn" id="btn-componentes">Componentes</button>
+                <button onclick="nav('compatibilidad')" class="nav-btn" id="btn-compatibilidad">Compatibilidad</button>
+                <button onclick="nav('ensamblaje')" class="nav-btn" id="btn-ensamblaje">Ensamblaje</button>
+                <button onclick="nav('galeria')" class="nav-btn" id="btn-galeria">Galería</button>
+                <button onclick="nav('juego')" class="nav-btn" id="btn-juego" style="color:var(--success)">🎮 Actividad</button>
+            </nav>
+        </header>
+
+        <div class="marquee-bar">
+            <div class="marquee-text">::: MÓDULO DE HARDWARE AVANZADO CARGADO ::: ESTUDIANTE: <span id="user-display">---</span> ::: UBICACIÓN: GUAYAQUIL, ECUADOR ::: 2026 :::</div>
+        </div>
+
+        <div class="content-area">
+            
+            <section id="inicio" class="page-section active-page">
+                <h2>Fundamentos de la Computación</h2>
+                <div class="section-image">
+                    <img src="https://wwwhatsnew.com/wp-content/uploads/2023/12/crear-ia-imagenes.jpg" alt="Futuristic Circuitry">
+                </div>
+                <div class="info-card">
+                    <h3>Visión Holística del Sistema</h3>
+                    <p>En HARDWARE.EDU creemos que el conocimiento del "fierro" es la base de cualquier carrera tecnológica exitosa. Una computadora no es un bloque monolítico, sino una orquesta de componentes electrónicos que deben comunicarse con precisión nanométrica.</p>
+                    <p>Desde Guayaquil, Ecuador, impulsamos esta plataforma para que aprendas a diferenciar entre arquitectura, potencia y eficiencia, permitiéndote tomar decisiones informadas al comprar, reparar o mejorar un equipo informático. La era digital demanda profesionales con un entendimiento profundo de sus herramientas.</p>
+                </div>
+            </section>
+
+            <section id="componentes" class="page-section">
+                <h2>Catálogo Técnico de Componentes</h2>
+                <div class="section-image">
+                    <img src="https://image.pollinations.ai/prompt/various%20computer%20components%20like%20CPU,%20RAM,%20GPU%20with%20glowing%20accents,%20cyberpunk%20style,%20highly%20detailed,%20concept%20art?width=1200&height=400&seed=124" alt="Various Components">
+                </div>
+                <div class="card-grid">
+                    <div class="info-card">
+                        <h3>CPU: La Inteligencia Central</h3>
+                        <p>Responsable de los ciclos de búsqueda y ejecución. Analizamos los núcleos de rendimiento (P-Cores) y de eficiencia (E-Cores) en las arquitecturas modernas. El IPC (Instrucciones por Ciclo) es hoy más importante que los GHz brutos, ya que mide la eficiencia con la que el procesador realiza tareas por cada ciclo de reloj. Profundizaremos en la caché L1, L2 y L3, vital para reducir la latencia de acceso a datos.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>GPU: Procesamiento Paralelo</h3>
+                        <p>Mucho más que para juegos. Las unidades de procesamiento gráfico utilizan miles de núcleos pequeños para renderizado 3D, edición de video 8K y entrenamiento de modelos de Inteligencia Artificial mediante tecnologías como CUDA de NVIDIA o Stream Processors de AMD. Exploraremos las diferentes arquitecturas como Ada Lovelace y RDNA3, y cómo la VRAM impacta en el rendimiento de texturas de alta resolución.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>RAM: El Espacio de Trabajo Volátil</h3>
+                        <p>Explicamos la diferencia entre latencia CAS (CL) y frecuencia (MHz). DDR5 ha revolucionado el mercado con mayores anchos de banda y voltajes más bajos, optimizando el flujo de datos hacia el procesador. Discutiremos los perfiles XMP/DOCP e importancia de la configuración dual-channel para maximizar el rendimiento de la memoria en aplicaciones intensivas.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Almacenamiento: Velocidad y Capacidad</h3>
+                        <p>Desde los tradicionales HDD (discos duros mecánicos) hasta los veloces SSD NVMe PCIe 5.0. Entenderemos las velocidades de lectura/escritura secuenciales y aleatorias, y cómo el protocolo NVMe utiliza los carriles PCIe para ofrecer un rendimiento incomparable, esencial para sistemas operativos y juegos modernos.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="compatibilidad" class="page-section">
+                <h2>Protocolos de Compatibilidad y Sinergia</h2>
+                <div class="section-image">
+                    <img src="https://www.ugpcb.com/wp-content/uploads/2025/03/01HR7M9RMSKA57QZDBCNMFQ1JD.webp" alt="Compatibility Diagram">
+                </div>
+                <div class="info-card">
+                    <h3>¿Cómo evitar el Cuello de Botella?</h3>
+                    <p>Un error común es comprar una GPU potente y un CPU básico. Esto genera que la tarjeta de video espere al procesador, desperdiciando dinero y rendimiento. La sinergia de componentes es clave.</p>
+                    <ul style="margin-top:15px;">
+                        <li class="list-item"><strong>Chipsets de la Placa Madre:</strong> Las placas con chipsets Z (Intel) o X (AMD) están diseñadas para overclocking y mayor cantidad de carriles PCIe, mientras que las B y H (Intel) o A (AMD) son más adecuadas para configuraciones estándar.</li>
+                        <li class="list-item"><strong>Fuente de Poder (PSU):</strong> Siempre debe ser certificada 80 Plus (Bronze, Gold, Platinum, Titanium) para garantizar eficiencia energética y estabilidad de voltaje en los rieles de +12V, que son cruciales para la GPU y el CPU. Un PSU insuficiente puede causar reinicios o daños.</li>
+                        <li class="list-item"><strong>Factor de Forma:</strong> ATX, Micro-ATX o Mini-ITX no solo determinan el tamaño de tu gabinete, sino también la cantidad de puertos de expansión, slots de RAM y capacidad de refrigeración.</li>
+                        <li class="list-item"><strong>Refrigeración:</strong> Asegúrate de que tu disipador (aire o líquido AIO) tenga un TDP (Thermal Design Power) superior o igual al de tu CPU para evitar el throttling térmico.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="ensamblaje" class="page-section">
+                <h2>Guía Profesional de Ensamblaje</h2>
+                <div class="section-image">
+                    <img src="https://www.pc-hard.com/media/31/conversions/C%C3%B3mo-ensamblar-una-PC-desde-cero-posts.webp" alt="Hands Assembling PC">
+                </div>
+                <div class="info-card">
+                    <h3>Paso a Paso para un Montaje Impecable</h3>
+                    <p>El ensamblaje es un arte que requiere paciencia y precisión. Sigue estos pasos para garantizar la integridad de tus componentes y un sistema funcional:</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li><strong>Preparación del Espacio:</strong> Trabaja en una superficie limpia y no conductora. Utiliza una pulsera antiestática para disipar cualquier carga que pueda dañar los componentes sensibles.</li>
+                        <li><strong>Instalación del CPU:</strong> Abre el zócalo de la placa madre con cuidado, alinea el triángulo dorado del CPU con la marca en el zócalo e insértalo suavemente. Baja la palanca de seguridad.</li>
+                        <li><strong>Aplicación de Pasta Térmica:</strong> Una pequeña gota del tamaño de un guisante en el centro del CPU es suficiente. El disipador la esparcirá uniformemente.</li>
+                        <li><strong>Montaje del Disipador:</strong> Fija el disipador de CPU siguiendo las instrucciones del fabricante, asegurando una presión uniforme.</li>
+                        <li><strong>Instalación de RAM y SSD NVMe:</strong> Inserta los módulos de RAM en los slots correctos (generalmente A2 y B2 para dual-channel) hasta escuchar un clic. Atornilla el SSD NVMe en su ranura M.2.</li>
+                        <li><strong>Placa Madre en Gabinete:</strong> Coloca los separadores (standoffs) en el chasis y fija la placa madre con los tornillos correspondientes.</li>
+                        <li><strong>Fuente de Poder (PSU):</strong> Instala la fuente y conecta el cable principal de 24 pines a la placa madre, y el cable EPS de 4/8 pines al conector del CPU.</li>
+                        <li><strong>Tarjeta Gráfica:</strong> Inserta la GPU en el slot PCIe x16 superior y atorníllala. Conecta los cables de alimentación PCIe desde la PSU.</li>
+                        <li><strong>Cable Management y Flujo de Aire:</strong> Organiza los cables detrás de la bandeja de la placa madre. Configura los ventiladores del chasis para crear un flujo de aire óptimo (entrada frontal, salida trasera/superior).</li>
+                        <li><strong>Primera Prueba (POST):</strong> Conecta el monitor directamente a la GPU. Enciende el sistema y verifica que entre a la BIOS. Si todo va bien, el POST (Power-On Self-Test) habrá sido exitoso.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <section id="galeria" class="page-section">
+                <h2>Inspiración y Estética del Hardware</h2>
+                <div class="card-grid">
+                    <div class="section-image" style="height:250px;">
+                        <img src="https://www.asus.com/media/odin/websites/MX/News/jg6q236adxmytzz0/10c.jpg" alt="Gaming PC Interior">
+                    </div>
+                    <div class="section-image" style="height:250px;">
+                        <img src="https://image.pollinations.ai/prompt/close-up%20of%20a%20sleek%20NVMe%20SSD%20with%20heat%20sink,%20glowing%20elements,%20macro%20photography,%20tech%20porn?width=800&height=500&seed=128" alt="Sleek NVMe SSD">
+                    </div>
+                    <div class="section-image" style="height:250px;">
+                        <img src="https://image.pollinations.ai/prompt/futuristic%20server%20room%20with%20glowing%20rackmount%20servers,%20data%20center%20aesthetic,%20blue%20and%20purple%20lighting?width=800&height=500&seed=129" alt="Futuristic Server Room">
+                    </div>
+                </div>
+            </section>
+
+            <section id="juego" class="page-section">
+                <h2>Actividad Interactiva: Ponte a Prueba</h2>
+                <div class="info-card">
+                    <p>Demuestra lo aprendido sobre el ecosistema de hardware. Clasifica componentes, identifica compatibilidades y resuelve el desafío técnico en el siguiente simulador interactivo de Educaplay. ¡El conocimiento es poder!</p>
+                </div>
+                <div style="height:690px; background:#000; border:2px solid var(--primary); border-radius:15px; overflow:hidden; display: flex; justify-content: center;">
+                    <iframe allow="fullscreen; autoplay;" allowfullscreen width="795" height="690" frameborder="0" src="https://es.educaplay.com/juego/27341346-componentes_internos_del_pc.html"></iframe>
+                </div>
+            </section>
+
+            <section id="guia-bios" class="page-section">
+                <h2>Dominando la BIOS / UEFI</h2>
+                <div class="section-image">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShYq33Mj7Q5Ag1Y3uBJD1e217FZiSpEpZG2A&s" alt="BIOS Interface">
+                </div>
+                <div class="info-card">
+                    <h3>El Primer Paso de tu Computadora</h3>
+                    <p>La BIOS (Basic Input/Output System), o su sucesor UEFI (Unified Extensible Firmware Interface), es el firmware que reside en un chip de la placa madre. Es lo primero que se ejecuta al encender tu PC, realizando el POST (Power-On Self-Test) para verificar que todos los componentes esenciales (CPU, RAM, GPU) funcionen correctamente.</p>
+                    <p>Aprende a navegar por sus menús para:</p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li class="list-item"><strong>Activar perfiles XMP/DOCP:</strong> Esto permite que tu RAM funcione a la velocidad anunciada por el fabricante, en lugar de la velocidad base JEDEC.</li>
+                        <li class="list-item"><strong>Configurar el orden de arranque:</strong> Esencial para instalar sistemas operativos desde una USB o DVD.</li>
+                        <li class="list-item"><strong>Habilitar Secure Boot:</strong> Una característica de seguridad de UEFI que previene la carga de software malicioso durante el arranque.</li>
+                        <li class="list-item"><strong>Monitorizar temperaturas y voltajes:</strong> Crucial para diagnosticar problemas de estabilidad.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="manual-limpieza" class="page-section">
+                <h2>Mantenimiento Preventivo y Limpieza</h2>
+                <div class="section-image">
+                    <img src="https://image.pollinations.ai/prompt/person%20cleaning%20a%20computer%20motherboard%20with%20a%20brush%20and%20compressed%20air,%20macro%20shot,%20focus%20on%20dust%20removal?width=1200&height=400&seed=131" alt="Cleaning PC">
+                </div>
+                <div class="info-card">
+                    <h3>Extiende la Vida Útil de tu Inversión</h3>
+                    <p>El calor es el asesino silencioso de los componentes electrónicos. El polvo actúa como una manta térmica, atrapando el calor y forzando a los ventiladores a trabajar más, lo que puede llevar a la degradación prematura del hardware y a la reducción del rendimiento (throttling).</p>
+                    <p>Recomendamos una limpieza semestral y un cambio de pasta térmica anual para el CPU y la GPU (si te sientes cómodo). Herramientas esenciales:</p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li class="list-item"><strong>Aire Comprimido:</strong> Para eliminar el polvo de disipadores, ventiladores y rejillas. Usa ráfagas cortas y mantén los ventiladores sujetos para evitar dañarlos.</li>
+                        <li class="list-item"><strong>Alcohol Isopropílico (99%+):</strong> Perfecto para limpiar residuos de pasta térmica o huellas dactilares sin dejar residuos conductivos.</li>
+                        <li class="list-item"><strong>Cepillo Antiestático:</strong> Para remover el polvo más adherido de la placa base o tarjetas.</li>
+                        <li class="list-item"><strong>Pasta Térmica de Calidad:</strong> Una buena pasta mejora la transferencia de calor entre el CPU/GPU y su disipador.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="glosario" class="page-section">
+                <h2>Glosario Técnico Profesional</h2>
+                <div class="card-grid">
+                    <div class="info-card">
+                        <h3>TDP (Thermal Design Power)</h3>
+                        <p>La cantidad máxima de calor, expresada en vatios, que un componente (principalmente CPU o GPU) puede generar y que su solución de enfriamiento debe disipar para mantenerlo dentro de sus límites de temperatura seguros.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>NVMe (Non-Volatile Memory Express)</h3>
+                        <p>Un protocolo de comunicación avanzado diseñado específicamente para SSDs que utilizan el bus PCI Express. Permite velocidades de lectura y escritura drásticamente superiores a las de SATA, ya que elimina los cuellos de botella de los protocolos más antiguos.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Overclocking</h3>
+                        <p>El proceso de aumentar manualmente la velocidad de reloj de un componente (CPU, GPU o RAM) por encima de las especificaciones de fábrica para obtener un mayor rendimiento. Requiere una buena refrigeración y una fuente de poder estable.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>VRM (Voltage Regulator Module)</h3>
+                        <p>Los VRMs son circuitos en la placa madre que regulan el voltaje entregado al CPU. Un VRM de calidad con más fases y mejor disipación es crucial para la estabilidad, especialmente con procesadores potentes o al realizar overclocking.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <footer>
+            <div class="footer-col">
+                <h4>HARDWARE.EDU</h4>
+                <p>El portal líder en formación técnica de Guayaquil. Calidad educativa al alcance de todos los futuros profesionales.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navegación</h4>
+                <ul>
+                    <li onclick="nav('inicio')">Inicio</li>
+                    <li onclick="nav('componentes')">Componentes</li>
+                    <li onclick="nav('ensamblaje')">Ensamblaje</li>
+                    <li onclick="nav('juego')">Actividad Educaplay</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Recursos Especiales</h4>
+                <ul>
+                    <li onclick="nav('guia-bios')">Guía de BIOS/UEFI</li>
+                    <li onclick="nav('manual-limpieza')">Manual de Limpieza</li>
+                    <li onclick="nav('glosario')">Glosario Técnico</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal & Contacto</h4>
+                <ul>
+                    <li>📍 Guayaquil, Ecuador</li>
+                    <li>📧 info@hardware.edu.ec</li>
+                    <li>© 2026 HARDWARE.EDU. Todos los derechos reservados.</li>
+                </ul>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function comenzarBienvenida() {
+            const user = document.getElementById('username').value.trim();
+            if(!user) return;
+
+            // Mostrar pantalla de carga
+            document.getElementById('login-form').style.display = "none";
+            document.getElementById('loader-screen').style.display = "block";
+            
+            document.getElementById('msg-bienvenida').innerText = "¡BIENVENIDO, " + user.toUpperCase() + "!";
+            document.getElementById('user-display').innerText = user.toUpperCase();
+
+            const bar = document.getElementById('load-bar');
+            const status = document.getElementById('status-text');
+            const messages = [
+                "Cargando módulos centrales...",
+                "Sincronizando con base de datos Guayaquil...",
+                "Configurando entorno de aprendizaje...",
+                "Verificando integridad del hardware...",
+                "Acceso concedido. Preparando interfaz..."
+            ];
+
+            let count = 0;
+            let msgIdx = 0;
+
+            // 5 segundos = 5000ms / 100 pasos = 50ms por cada 1%
+            const timer = setInterval(() => {
+                count++;
+                bar.style.width = count + "%";
+
+                if(count % 20 === 0 && msgIdx < messages.length - 1) {
+                    msgIdx++;
+                    status.innerText = messages[msgIdx];
+                }
+
+                if(count >= 100) {
+                    clearInterval(timer);
+                    entrarAlSistema();
+                }
+            }, 50);
+        }
+
+        function entrarAlSistema() {
+            const login = document.getElementById('system-login');
+            login.style.transition = "opacity 0.8s";
+            login.style.opacity = "0";
+            
+            setTimeout(() => {
+                login.style.display = "none";
+                const plat = document.getElementById('main-platform');
+                plat.style.display = "flex";
+                setTimeout(() => plat.style.opacity = "1", 50);
+            }, 800);
+        }
+
+        function nav(id) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active-page'));
+            const targetBtn = document.getElementById('btn-' + id);
+            if(targetBtn) targetBtn.classList.add('active');
+            const targetSec = document.getElementById(id);
+            if(targetSec) targetSec.classList.add('active-page');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
